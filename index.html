@@ -364,6 +364,7 @@
       </div>
     </div>
     <div class="result-actions">
+      <button type="button" class="btn btn-ghost" id="copyResultBtn">复制成绩</button>
       <button type="button" class="btn btn-ghost" id="redoBtn">重新做一遍</button>
       <button type="button" class="btn btn-primary" id="reviewTopBtn">查看错题</button>
     </div>
@@ -427,6 +428,7 @@ let timerId = null;
 let reviewFilter = "wrong";
 let reviewDefaultFilter = "wrong";
 let paletteBuilt = false;
+let lastSummary = "";
 
 function storageGet() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); }
@@ -627,6 +629,21 @@ function showResults() {
   document.getElementById("statSkip").textContent = unanswered;
   document.getElementById("statTime").textContent = formatTime(elapsed);
 
+  const wrongNos = [], skipNos = [];
+  QUESTIONS.forEach((q, i) => {
+    const a = state.answers[i];
+    if (!a) skipNos.push(i + 1);
+    else if (a !== KEY[i]) wrongNos.push(i + 1);
+  });
+  const brief = (arr, max) => arr.length
+    ? "：" + arr.slice(0, max).map(n => "Q" + n).join(", ") + (arr.length > max ? " 等" : "")
+    : "";
+  lastSummary = "COMP1121 Midterm 模拟卷\n" +
+    "得分：" + correct + "/" + QUESTIONS.length + "（" + pct + "%）\n" +
+    "用时：" + formatTime(elapsed) + "\n" +
+    "答错 " + wrong + " 题" + brief(wrongNos, 15) + "\n" +
+    "未答 " + unanswered + " 题" + brief(skipNos, 10);
+
   let title = "继续加油";
   let sub = "把错题过一遍，再重新做一次。";
   if (pct >= 90) { title = "优秀"; sub = "掌握得很稳，保持状态。"; }
@@ -796,6 +813,25 @@ function init() {
     if (e.target.id === "confirmModal") closeConfirm();
   });
   document.getElementById("redoBtn").addEventListener("click", resetExam);
+  document.getElementById("copyResultBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("copyResultBtn");
+    const text = lastSummary || "COMP1121 Midterm 模拟卷";
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e2) {}
+      ta.remove();
+    }
+    const old = btn.textContent;
+    btn.textContent = "已复制 ✓";
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  });
   document.getElementById("reviewTopBtn").addEventListener("click", () => {
     document.getElementById("reviewSection").scrollIntoView({ behavior: "smooth", block: "start" });
     setFilter(reviewDefaultFilter);
