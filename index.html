@@ -262,9 +262,11 @@
     .grid-2{grid-template-columns:1fr}
   }
   @media(max-width:520px){
-    .qnav{flex-wrap:wrap}
-    .nav-right{width:100%}
-    .nav-right .btn{flex:1}
+    .qnav{flex-wrap:nowrap; gap:8px}
+    .qnav > .btn-ghost{flex:0 0 auto}
+    .nav-right{flex:1; width:auto}
+    .nav-right .btn{width:100%}
+    .qnav .btn{padding:11px 12px; font-size:13px}
     .pill{padding:7px 10px; font-size:12px}
     .head-right .pill:first-child{display:none}
     .brand-full{display:none}
